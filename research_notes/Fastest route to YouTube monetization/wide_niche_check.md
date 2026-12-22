@@ -33,11 +33,30 @@ Channels created since 1 October 2026, at least 14 days old or past the bar soon
 - Accepted by YouTube: 6 of the 25 created 15 September to 16 November show "Join this channel", which needs at least the lower partner tier. So do 4 of 28 older ones.
 - **Warning:** 27 of these channels had 13.4M views in the week to 14 December and 10.1M in the week to 21 December. 22 of the 27 fell. Two themes, "infinite IQ" and "your crush", are heavily copied.
 
+## Second round: fresh formats and a fairer test
+A hashtag page lists at most 36 videos, so a full page can hide failures. This test uses only pages listing fewer than 36, which should show every video with the tag. It replaces the first table for comparing niches.
+
+|Niche|Passed the bar by day 14|Full goal by day 14|With 8+ uploads|
+|---|---|---|---|
+|**What If stories**|**17 of 39 (44%)**|**15**|**15 of 31 (48%)**|
+|Money and economy explained|13 of 45 (29%)|13|13 of 37 (35%)|
+|Maps and flags|4 of 15 (27%)|4|4 of 13|
+|Planet evolution and simulations|8 of 39 (21%)|8|5 of 26|
+|Animated survival stories|10 of 56 (18%)|10|9 of 40 (22%)|
+|History|3 of 20 (15%)|3|3 of 13|
+|"Your life at every level of..."|2 of 16 (12%)|2|2 of 8|
+
+Drama and revenge (3 of 6) and horror (1 of 5) are too small to rank this way.
+
+- **Early samples mislead.** Survival stories first looked like 6 of 11 and money explainers like 6 of 11. Both fell once smaller channels were found. What If fell only from 47% to 44%.
+- **Winners exist everywhere.** Nobody Gets In (survival, 76K subscribers), Sleepy Simon (cozy apocalypse, 5.4K in 12 days) and Penny (money, 14.8K) sit beside dozens of near-identical channels with under 100 subscribers.
+- **Judgement, revised:** about a 1 in 5 chance of the full goal in 14 days for a well-made What If channel posting 8 or more videos. The earlier 1 in 10 leaned on a sample that could not be corrected for hidden failures. The cooling trend keeps this well below the 38% in the sample.
+- **Best use:** one format, one returning character, several proven themes: survival, money and superpowers.
+
 ## Method and limits
 - Channels come from public YouTube hashtag pages, creation dates and totals from public channel pages, and daily counts from vidIQ's public pages.
 - Watch hours are estimates: views x length x share watched (45% under 5 minutes down to 8% over 3 hours) x 0.6 for views that count.
 - Hashtag pages favour channels that did well, so every rate is too high. Use them to compare niches, not as odds. Large topics such as finance hide failures more than small ones.
-- Judgement: a well-made what-if channel has roughly a 1 in 10 chance of the full goal in 14 days, against about 3% for evolution.
 - [Nichelix](https://nichelix.com/youtube-niche-ideas) (search extract, 6 December) lists higher typical monthly views for movie, TV and celebrity channels. They rely on other people's clips; 1 of 11 movie-recap channels checked shows Join.
 
-Data: `what_if_channels.csv`, `wide_niche_channels.csv`.
+Data: `what_if_channels.csv`, `wide_niche_channels.csv`, `second_round_channels.csv`. In all, 4,156 channel pages were read, 846 of them for channels made since 1 October.
