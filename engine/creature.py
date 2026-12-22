@@ -131,7 +131,7 @@ def draw(c, g, t, x, y, s, facing=1, seed=0, rate=1.0, walk=1.0, graze=0.0, call
     if graze and nl > .3: na = -math.radians(58) * graze + na * (1 - graze)
     hx = L / 2 + R * .35 + math.cos(na) * (nl + hs * .45); hy = sho - R * .22 - math.sin(na) * (nl + hs * .30) - hs * .25 * (1 - graze) + .008 * math.sin(2 * ph + 1.7) * walk
     if graze: hy = min(hy, -hs * .75)
-    tl = .06 + 1.10 * g["tail"]; sw = .05 * math.sin(ph * .8 + .4) * (.4 + .6 * walk) + .02 * math.sin(t * 1.3 + seed); tu = g["tailup"]; und = lambda q: (.05 + .05 * swim) * math.sin(q * 5.2 - ph * 1.1) * max(legless, swim)
+    tl = .06 + 1.10 * g["tail"]; sw = .05 * math.sin(ph * .8 + .4) * (.4 + .6 * walk) + .02 * math.sin(t * 1.3 + seed); tu = g["tailup"]; und = lambda q: (.05 - .012 * swim) * math.sin(q * 5.2 - ph * 1.1) * max(legless, swim)
     C = [(-L / 2 - tl, hip + .16 * tl - .62 * tl * tu + sw * 1.8 + und(-1.)), (-L / 2 - tl * .52, hip + .02 - .18 * tl * tu + sw * .8 + und(-.6)), (-L / 2 + .02, hip + und(0)), (-L * .05, (hip + sho) / 2 - .035 - .05 * g["len"] * (1 - legless) + br + und(.5)),
          (L / 2 - .03, sho + und(1.)), (L / 2 + R * .3 + math.cos(na) * nl * .52, sho - R * .16 - math.sin(na) * nl * .46 + und(1.4)), (hx - hs * .25 * math.cos(na), hy + hs * .12)]
     n = 80; P = crom(C, n); tb = .022 + .105 * g["tailth"] * (.5 + g["girth"]); nb = (.055 + .115 * g["girth"] + .03 * g["head"]) * (1 - .22 * g["neck"])
@@ -158,10 +158,10 @@ def draw(c, g, t, x, y, s, facing=1, seed=0, rate=1.0, walk=1.0, graze=0.0, call
             fw = lt * (1.45 + .35 * (1 - g["lt"])); c.drawPath(curve([(foot[0] - lt * .85, foot[1] + .012), (foot[0] - lt * .8, foot[1] - lt * .9), (foot[0] + fw * .4, foot[1] - lt * 1.05), (foot[0] + fw * 1.15, foot[1] - lt * .35), (foot[0] + fw * 1.1, foot[1] + .012)]), paint(k(0, 1, tone * .97)))
         c.drawPath(curve(q[2:-1] + np.array([-lt * .55, 0]), False), paint(skia.Color4f(0, 0, 0, .26), blur=lt * .45, stroke=lt * .9, mode=ATOP)); c.drawPath(curve(q[4:-1] + np.array([lt * .45, 0]), False), paint(skia.Color4f(1, 1, 1, .16 * tone), blur=lt * .3, stroke=lt * .5, mode=ATOP))
         if g["stripes"] > .05 and side:
-            for z in range(7, 20, 3): c.drawLine(float(q[z, 0] - r[z] * 1.1), float(q[z, 1] - .01), float(q[z, 0] + r[z] * .5), float(q[z, 1] + .01), paint(k(-.02, .8, .22, .85 * g["stripes"]), stroke=lt * .34, mode=ATOP))
+            for z in [z for z in range(8, 22, 3) if r[z] < lt * 1.36]: c.drawLine(float(q[z, 0] - r[z] * 1.1), float(q[z, 1] - .01), float(q[z, 0] + r[z] * .5), float(q[z, 1] + .01), paint(k(-.02, .8, .22, .85 * g["stripes"]), stroke=lt * .34, mode=ATOP))
         if g["flip"] < .5: c.drawRect(skia.Rect.MakeLTRB(float(foot[0] - .3), float(foot[1] - lt * .42), float(foot[0] + .4), float(foot[1] + .03)), paint(k(0, .8, tone * .42, .80), blur=lt * .16, mode=ATOP))
         if side:  # fade the thigh into the body so no seam shows
-            g0 = skia.GradientShader.MakeRadial(skia.Point(float(a[0]), float(a[1] - .02)), float(max(lt * 2.9, .07) * 1.75), [skia.Color4f(0, 0, 0, 1), skia.Color4f(0, 0, 0, .96), skia.Color4f(0, 0, 0, .55), skia.Color4f(0, 0, 0, 0)], [0, .45, .72, 1]); c.drawPaint(paint(shader=g0, mode=skia.BlendMode.kDstOut))
+            y0, y1 = float(P[i, 1] - rad[i] * .10), float(P[i, 1] + rad[i] * .80); g0 = skia.GradientShader.MakeLinear([skia.Point(0, y0), skia.Point(0, y1)], [skia.Color4f(0, 0, 0, 1), skia.Color4f(0, 0, 0, .72), skia.Color4f(0, 0, 0, 0)], [0, .45, 1]); c.drawPaint(paint(shader=g0, mode=skia.BlendMode.kDstOut))
         c.restore()
     legs = []
     if g["hl"] > .015 or g["flip"] > .3: legs += [(-L / 2 + .07, hh, True, 0, .50), (-L / 2 + .07, hh, True, 1, .0)]
