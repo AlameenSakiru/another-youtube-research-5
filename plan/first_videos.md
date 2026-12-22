@@ -1,12 +1,15 @@
 # "What If You..." – plan for the first videos
 
-**Promise:** no repeated template. Only three things stay the same: the main character (an adult), the narrator, and "What If" in the title. YouTube allows a series with the same characters when "each video has a distinct storyline, focus, or concept".
+**Promise:** no repeated template. Only two things stay the same: the main character (an adult) and the narrator. YouTube allows a series with the same characters when "each video has a distinct storyline, focus, or concept".
 
 ## The no-template check
 Before a script is written, it is compared with every earlier video on six points: **genre, how the story is told, what is being counted, look, mood, ending**. If more than one point matches an earlier video, the idea is changed. The same kind of ending is never used twice in a row.
 
+## Titles
+Titles do not have to start with "What If". On nine What If channels that use both kinds, "What If" titles had the higher typical views on five and lost on four, so neither is clearly better. Titles without it reached 1.0M ("Who Will Survive on a Deserted Island, Men or Women?") and 691K. Use "What If" only when it is the strongest wording, and never the same title pattern twice in a row.
+
 ## Video 1 – a mystery
-**What If You Were Snowed In at a Supermarket for 30 Days?** (about 16 minutes)
+**Snowed In Alone at a Supermarket. Who's Eating the Food?** (about 16 minutes)
 - **Opening:** Day 6. You counted 41 tins last night. This morning there are 38. You are alone.
 - **Story:** A record storm buries the shop on your night shift. The power fails. You solve cold, light and food, then things start to disappear. Every scene is a clue: a moved trolley, an open door, crumbs, footprints in flour.
 - **Turning points:** the snow at the loading dock becomes your freezer; you set a trap; the trap catches nothing but the food is gone.
@@ -26,7 +29,7 @@ Before a script is written, it is compared with every earlier video on six point
 - **Demand:** "Who Does America Owe $40 Trillion?" reached 1.16M and 628K on two new channels; "Reborn With Infinite Money" 1.6M in 11 days. No video found combines the two.
 
 ## Video 3 – an adventure that ends where it began
-**What If You Woke Up in the Year 1000 With Your Phone?** (about 18 minutes)
+**Your Phone Was Found in a 1,000-Year-Old Grave** (about 18 minutes)
 - **Opening:** 2027. Archaeologists open a thousand-year-old grave. Inside is a phone. It is yours.
 - **Story:** back to the first morning, with 100% battery and no signal. The battery is the clock. Torch, camera, calculator, one downloaded song: each use costs something and changes how the village sees you.
 - **Turning points:** nobody understands your English; the phone makes you a miracle, then a threat; at 3% you must choose what the last minutes are for.
