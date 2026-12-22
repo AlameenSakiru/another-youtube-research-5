@@ -33,7 +33,7 @@ class Film:
     """paints the film at any time; keeps only the shots it needs in memory"""
 
     def __init__(self, shots, W, H, fade=.45, overlay=None):
-        self.shots, self.W, self.H, self.fade, self.overlay = shots, W, H, fade, overlay; self.at, self.total = starts(shots, fade); self.ready = {}
+        m = sys.modules.get("scenes"); m and m.FRAME.__setitem__(slice(None), [W, H]); self.shots, self.W, self.H, self.fade, self.overlay = shots, W, H, fade, overlay; self.at, self.total = starts(shots, fade); self.ready = {}
 
     def _get(self, i):
         if i not in self.ready:

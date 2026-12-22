@@ -21,6 +21,19 @@ ease = lambda u: (lambda q: q * q * (3 - 2 * q))(min(1., max(0., u)))
 ramp = lambda t, a, b: ease((t - a) / max(1e-6, b - a))
 
 
+FRAME = [1920, 1080]  # set by the renderer; a tall frame gets its own layout
+tall = lambda: FRAME[1] > FRAME[0]
+panel_y = lambda: 1330 if tall() else FRAME[1] - 212
+_CAM = []
+
+
+def fixed(f):
+    """marks things drawn on the glass: they wait until the camera move is undone"""
+    @functools.wraps(f)
+    def g(*a, **k): _CAM[-1].append((f, a, k)) if _CAM else f(*a, **k)
+    return g
+
+
 # ---------- text ----------
 @functools.lru_cache(None)
 def face(n): return skia.Typeface.MakeFromFile(f"{HERE}/fonts/{dict(med='Archivo-Medium', bold='Archivo-Bold', black='Archivo-Black', wide='Archivo-ExpandedBlack', mono='JetBrainsMono-Bold')[n]}.ttf")
@@ -56,11 +69,14 @@ def kilos(m): return f"{m / 1000:,.1f} t" if m >= 1000 else f"{m:,.0f} kg" if m 
 def count(n): n = float(f"{max(n, 0):.2g}"); return f"{n / 1e6:.1f} million" if n >= 1e6 else f"{n:,.0f}"
 
 
+@fixed
 def hud(c, year, tag="", sub="", a=1.):
     """the permanent counter, top left; the world's name, top right"""
     if a <= 0: return
-    y = f"{max(0, year) / 1e6:.2f}"; w = width(y, 74, "mono"); pill(c, 48, 40, w + 206, 100, .50 * a, r=18); text(c, y, 72, 114, 74, "mono", a=a, shadow=0); text(c, "MILLION", 88 + w, 84, 27, "black", SUN, a=a, shadow=0); text(c, "YEARS", 88 + w, 114, 27, "black", SUN, a=a, shadow=0)
-    if tag: w = width(tag, 30, "black"); pill(c, 1920 - 48 - w - 44, 40, w + 44, 58, .50 * a, r=16); text(c, tag, 1920 - 70, 80, 30, "black", al="r", a=a, shadow=0)
+    y = f"{max(0, year) / 1e6:.2f}"; sz = 92 if tall() else 74; w = width(y, sz, "mono"); W = FRAME[0]; k = sz / 74; x0, y0 = ((W - w - 206 * k) / 2, 190) if tall() else (48, 40)
+    pill(c, x0, y0, w + 206 * k, 100 * k, .50 * a, r=18); text(c, y, x0 + 24, y0 + 74 * k, sz, "mono", a=a, shadow=0); [text(c, q, x0 + 40 * k + w, y0 + v * k, 27 * k, "black", SUN, a=a, shadow=0) for q, v in (("MILLION", 44), ("YEARS", 74))]
+    if tag:
+        z = 40 if tall() else 30; w = width(tag, z, "black"); x1 = (W + w + 44) / 2 if tall() else W - 48; y1 = 336 if tall() else 40; pill(c, x1 - w - 44, y1, w + 44, z * 1.93, .50 * a, r=16); text(c, tag, x1 - 22, y1 + z * 1.33, z, "black", al="r", a=a, shadow=0)
 
 
 # ---------- real sizes and names ----------
@@ -100,7 +116,7 @@ CACHE = os.environ.get("SIM_CACHE", "/tmp/sim_cache")
 
 
 @functools.lru_cache(7)
-def land(biome, seed, style, W, H): return L.Landscape(W, H, biome, seed=seed, style=style)
+def land(biome, seed, style, W, H): return L.Landscape(W, H, biome, seed=seed, style=style, ground=.64 if H > W else .80)
 
 
 @functools.lru_cache(4)
@@ -136,7 +152,7 @@ class Walk:
         s.cut = [0] + [i for i in range(1, n) if s.B[i] != s.B[i - 1]]
 
     def year(s, t): return s.y0 + (s.y1 - s.y0) * min(1, max(0, (t - s.hold) / max(.1, s.dur - 2 * s.hold)))
-    def scale(s, g): return s.size * 455 / max(.8, C.height(g)) ** .55 / max(1., (1.1 + g["len"]) / 1.75) ** .6
+    def scale(s, g): return s.size * min(1., s.W / 1350) * 455 / max(.8, C.height(g)) ** .55 / max(1., (1.1 + g["len"]) / 1.75) ** .6
 
     def draw(s, c, t):
         i = min(int(t * 30), len(s.Y) - 1); y = s.year(t); g = s.line.genome(y); sc = s.scale(g); X = float(np.interp(t * 30, np.arange(len(s.D)), s.D)); k = [q for q in s.cut if q <= i][-1]; fade = 1. if k == 0 else ease((i - k) / 24); lay = [(s.B[i], 1.)] if fade >= 1 else [(s.B[k - 1], 1.), (s.B[i], fade)]
@@ -146,13 +162,15 @@ class Walk:
         hud(c, y, s.tag)
         if s.panel: s._panel(c, t, y, g)
 
+    @fixed
     def _panel(s, c, t, y, g):
-        z = s.line.traits(y); nm = s.names.get(s.line.species(y)) or nickname(z, s.line.look); a = ramp(t, .2, .8); m = 10 ** float(z[0]); pill(c, 48, 868, max(560, width(nm, 50, "black") + 70), 164, .55 * a, r=20); text(c, nm, 80, 930, 50, "black", a=a, shadow=0); text(c, kilos(m), 80, 1002, 46, "mono", SUN, a=a, shadow=0); w = width(kilos(m), 46, "mono"); text(c, f"{count(s.line.number(y))} alive", 110 + w, 1000, 34, "bold", a=.85 * a, shadow=0)
+        z = s.line.traits(y); py = panel_y(); nm = s.names.get(s.line.species(y)) or nickname(z, s.line.look); a = ramp(t, .2, .8); m = 10 ** float(z[0]); pill(c, 48, py, max(560, width(nm, 50, "black") + 70), 164, .55 * a, r=20); text(c, nm, 80, py + 62, 50, "black", a=a, shadow=0); text(c, kilos(m), 80, py + 134, 46, "mono", SUN, a=a, shadow=0); w = width(kilos(m), 46, "mono"); text(c, f"{count(s.line.number(y))} alive", 110 + w, py + 132, 34, "bold", a=.85 * a, shadow=0)
         size_box(c, g, float(z[0]), t, a)
 
 
-def size_box(c, g, mass, t, a=1., x=1920 - 48 - 330, y=1080 - 48 - 230, w=330, h=230):
+def size_box(c, g, mass, t, a=1., x=None, y=None, w=330, h=230):
     """true size next to a person"""
+    x = FRAME[0] - 48 - w if x is None else x; y = panel_y() + 164 - h if y is None else y
     if a <= .01: return
     pill(c, x, y, w, h, .55 * a, r=20); u = unit_m(g, mass); hm = C.height(g) * u * .95; lm = (C.dims(g)[0] + .9) * u; px = min((h - 62) / max(1.9, hm), (w - 100) / max(1.6, lm)); c.saveLayerAlpha(skia.Rect.MakeXYWH(x, y, w, h), int(255 * a)); c.clipRect(skia.Rect.MakeXYWH(x, y, w, h)); base = y + h - 24
     person(c, x + 40 + .3 * px, base, 1.75 * px, skia.Color4f(1, 1, 1, .92)); C.draw(c, g, t, x + 76 + .6 * px + lm * px * .5, base, u * px, seed=1, walk=0., shadow=0); c.drawLine(x + 18, base, x + w - 18, base, paint(skia.Color4f(1, 1, 1, .5), stroke=2)); c.restore()
@@ -191,16 +209,17 @@ class Chase:
 
     def setup(s, W, H):
         s.W, s.H = W, H; e = V.make_region(s.region); s.zp, s.zq = s.h.at(s.p, s.y)[0], s.h.at(s.q, s.y)[0]; f = lambda k: s.h.info(s.h.info(k)["root"])["name"]; s.gp, s.gq = V.genome_of(s.zp, V.FOUNDERS[f(s.p)]["look"]), V.genome_of(s.zq, V.FOUNDERS[f(s.q)]["look"]); g = s.h.w.g; bp, bq = V.body(s.zp, e, g), V.body(s.zq, e, g); s.vp, s.vq = bp[0], bq[0]
-        s.up, s.uq = unit_m(s.gp, s.zp[0]), unit_m(s.gq, s.zq[0]); k = 300 / max(.6, (s.up * s.uq) ** .5); s.sp, s.sq = min(k * s.up, 470), min(k * s.uq, 470); s.biome = biome_of(s.region, s.zp); s.np, s.nq = s.names.get(s.p) or nickname(s.zp, f(s.p)), s.names.get(s.q) or nickname(s.zq, f(s.q))
+        s.up, s.uq = unit_m(s.gp, s.zp[0]), unit_m(s.gq, s.zq[0]); k = 300 / max(.6, (s.up * s.uq) ** .5); s.sp, s.sq = min(k * s.up, 470) * min(1., W / 1500), min(k * s.uq, 470) * min(1., W / 1500); s.biome = biome_of(s.region, s.zp); s.np, s.nq = s.names.get(s.p) or nickname(s.zp, f(s.p)), s.names.get(s.q) or nickname(s.zq, f(s.q))
         if s.caught is None: s.caught = s.vp > s.vq * .97
 
     def draw(s, c, t):
-        l = land(s.biome, 23 + s.seed, s.style, s.W, s.H); v = 620.; X = v * t; c.save(); c.translate(0, 3.5 * math.sin(t * 17)); l.draw_back(c, t, X); u = t / s.dur; gap = 700 * (1 - .82 * ease(u * 1.15)) if s.caught else 620 * (1 - .52 * ease(u * 2.2) + .95 * ease((u - .5) * 2)); mid = s.W * (.50 + .02 * math.sin(t * .8)); xp, xq = mid - gap * .5, mid + gap * .5; rp, rq = v / (C.ground_speed(s.gp) * s.sp), v / (C.ground_speed(s.gq) * s.sq)
+        l = land(s.biome, 23 + s.seed, s.style, s.W, s.H); v = 620.; X = v * t; q_ = min(1., s.W / 1500); c.save(); c.translate(0, 3.5 * math.sin(t * 17)); l.draw_back(c, t, X); u = t / s.dur; gap = 700 * (1 - .82 * ease(u * 1.15)) if s.caught else 620 * (1 - .52 * ease(u * 2.2) + .95 * ease((u - .5) * 2)); gap *= q_; mid = s.W * (.50 + .02 * math.sin(t * .8)); xp, xq = mid - gap * .5, mid + gap * .5; rp, rq = v / (C.ground_speed(s.gp) * s.sp), v / (C.ground_speed(s.gq) * s.sq)
         rp, rq = min(rp, 2.7), min(rq, 2.9); rng = np.random.default_rng(int(t * 30))
         for x in (xp, xq):
             for _ in range(5) if s.biome not in ("sea",) else (): c.drawCircle(x - rng.uniform(40, 240), l.gy + l.H * .05 - rng.uniform(0, 40), rng.uniform(8, 30), paint(skia.Color4f(.9, .85, .75, .16), blur=9))
         stand(c, s.gq, t, xq, l, s.sq, seed=s.q, biome=s.biome, rate=rq); stand(c, s.gp, t + .13, xp, l, s.sp, seed=s.p, biome=s.biome, rate=rp, call=.45); l.draw_front(c, t, X); c.restore(); a = ramp(t, .2, .7)
-        for x, nm, vv, col in ((s.W * .27, s.np, s.vp, RED), (s.W * .73, s.nq, s.vq, SKY)): w = width(nm, 40, "black") + 60; pill(c, x - w / 2, 868, w, 116, .60 * a, r=18); text(c, nm, x, 918, 40, "black", col, "c", a=a, shadow=0); text(c, f"{vv * 11:.0f} km/h", x, 966, 36, "mono", al="c", a=a, shadow=0)
+        py = panel_y() + 62
+        for x, nm, vv, col in ((s.W * .27, s.np, s.vp, RED), (s.W * .73, s.nq, s.vq, SKY)): w = width(nm, 36, "black") + 56; pill(c, x - w / 2, py, w, 102, .60 * a, r=18); text(c, nm, x, py + 44, 36, "black", col, "c", a=a, shadow=0); text(c, f"{vv * 11:.0f} km/h", x, py + 86, 34, "mono", al="c", a=a, shadow=0)
         hud(c, s.y, s.tag)
 
 
@@ -354,5 +373,5 @@ def captions(items):
     def over(c, t):
         for a, b, s in items:
             if a <= t < b:
-                k = ramp(t, a, a + .18) * (1 - ramp(t, b - .15, b)); ls = wrap(s, 46, "bold", 1250); h = 62 * len(ls) + 26; w = max(width(q, 46, "bold") for q in ls) + 64; y = 1080 - 58 - h; pill(c, 960 - w / 2, y, w, h, .62 * k, r=18); [text(c, q, 960, y + 58 + 62 * i, 46, "bold", al="c", a=k, shadow=0) for i, q in enumerate(ls)]
+                k = ramp(t, a, a + .18) * (1 - ramp(t, b - .15, b)); ls = wrap(s, 46, "bold", 880 if tall() else 1250); h = 62 * len(ls) + 26; w = max(width(q, 46, "bold") for q in ls) + 64; X = FRAME[0] / 2; y = 1490 if tall() else FRAME[1] - 58 - h; pill(c, X - w / 2, y, w, h, .62 * k, r=18); [text(c, q, X, y + 58 + 62 * i, 46, "bold", al="c", a=k, shadow=0) for i, q in enumerate(ls)]
     return over
