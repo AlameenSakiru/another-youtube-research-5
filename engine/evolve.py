@@ -18,7 +18,7 @@ T_NAMES = ["mass", "leg", "bone", "neck", "fur", "ear", "diet", "swim", "eye", "
 K = len(T_NAMES); I = {n: i for i, n in enumerate(T_NAMES)}
 E_NAMES = ["temp", "sun", "water", "grass", "browse", "treeh", "small", "fish", "light", "chx", "chy", "cover", "dapple", "area"]
 NE = len(E_NAMES); E = {n: i for i, n in enumerate(E_NAMES)}
-LO = np.array([-1.5] + [0.] * 9 + [-1., -1.] + [0.] * 6); HI = np.array([4.6] + [1.] * 17)
+LO = np.array([-1.5] + [0.] * 9 + [-1., -1.] + [0.] * 6); HI = np.array([5.6] + [1.] * 17)
 VAR = np.array([1.6, 1, 1, 1, 1, 1, .7, .8, 1, 1.2, 1.4, 1.4, .8, .9, .7, .7, .22, .22])
 
 
@@ -56,14 +56,14 @@ def body(z, e, g):
     m, leg, bone, neck, fur, ear, diet, swim, eye, li, cx, cy, arm, tail, glow, front, st, sp = z
     w3 = 10 ** (m / 3); L = w3 * .12 * (.35 + 1.5 * leg); temp, sun, water = e[0], e[1], e[2]; buoy = 1 - .92 * swim * water
     stress = g * buoy * w3 * (.45 + leg) / (30. * (.22 + bone) ** 1.7); cost = .55 * max(0., stress - .55) ** 2 + .10 * stress
-    cost += .11 * bone + .06 * leg * leg * g * buoy + .10 * neck ** 2 * g ** 1.3 * (.25 + w3 / 8) * buoy
+    cost += .11 * bone + .055 * leg * leg * g ** 1.45 * buoy + .10 * neck ** 2 * g ** 1.3 * (.25 + w3 / 8) * buoy
     loss = (37. - temp) * (1 - .80 * fur) * (1 + .55 * ear + .22 * leg * (1 - swim) + .20 * neck) * w3 ** -.55 * .030 * (1 + .8 * water * swim * (1 - .5 * min(1., w3 / 7)))
     cost += .85 * max(0., loss - .55) + 1.15 * max(0., .16 - loss) * (1 + .25 * w3 / 6) + .035 * fur
-    cost += .16 * arm * (.6 + .4 * g) + .055 * eye + .07 * glow + .035 * tail * tail * g * buoy + .02 * ear + .05 * (1 - front) * (1 - diet) * (.4 + w3 / 5) + .03 * (1 - front) * max(0., g - 1)
+    cost += .16 * arm * (.6 + .4 * g) + .055 * eye + .07 * glow + .035 * tail * tail * g * buoy + .045 * ear + .05 * (1 - front) * (1 - diet) * (.4 + w3 / 5) + .03 * (1 - front) * max(0., g - 1)
     cost += 1.3 * max(0., water - .35) * max(0., .85 - swim) + .55 * swim * max(0., .45 - water)
-    v = math.sqrt(L * 9.8) * (1 - .62 * swim * (1 - water)) * (1 - .30 * arm) * (.88 + .24 * tail - .10 * tail * tail) * (1 + .13 * (1 - front) * tail * (1 if m < 3. else .2) - .22 * (1 - front) * (1 - tail)) / (1 + .55 * max(0., stress - .25)); v = v * (1 - water) + water * w3 ** .4 * (.7 + 2.1 * swim + .5 * tail) * 1.1
+    v = math.sqrt(L * 9.8) * (1 - .62 * swim * (1 - water)) * (1 - .30 * arm) * (.88 + .24 * tail - .10 * tail * tail) * (1 + .15 * (1 - front) * tail * (1.9 * e[3] / (e[3] + e[4] + .25) - .95) * (1 if m < 3. else .3) - .22 * (1 - front) * (1 - tail)) / (1 + .55 * max(0., stress - .25)); v = v * (1 - water) + water * w3 ** .4 * (.7 + 2.1 * swim + .5 * tail) * 1.1
     d = math.sqrt((cx - e[9]) ** 2 + (cy - e[10]) ** 2 + 1.4 * (li - e[8]) ** 2 + .12 * (st - e[11]) ** 2 + .12 * (sp - e[12]) ** 2 + .30 * glow * max(0., .3 - sun)); seen = 1 - math.exp(-(d / .42) ** 2)
-    lum = sun + .10; vis = min(.85, min(1., lum * 1.6) * (.22 + .95 * eye)) + .75 * glow * max(0., .35 - sun) * (.4 + 1.2 * eye) + .20 * ear * (1 - .8 * water); return v, cost, seen * min(1., .35 + sun * 1.2), min(1., vis)
+    lum = sun + .10; vis = min(.85, min(1., lum * 1.6) * (.22 + .95 * eye)) + .75 * glow * max(0., .35 - sun) * (.4 + 1.2 * eye) + .26 * ear * (1 - .8 * water) * (.12 + .88 * max(0., 1 - 2.2 * sun)) + .05 * math.sqrt(ear); return v, cost, seen * min(1., .35 + sun * 1.2), min(1., vis)
 
 
 @nb.njit(cache=True, fastmath=True)
@@ -118,8 +118,8 @@ def step(alive, sp, reg, Q, Z, env, g, dt, pace):
         if not alive[d]: continue
         Q[d] *= math.exp(min(.30, max(-.55, .8 * W[d])) * dt); num = Q[d] * env[reg[d], 13] * 1.2e6 / 10 ** (.75 * Z[d, 0]); sd = .0026 * min(6., (4000. / (num + 30.)) ** .25)
         for k in range(K):
-            s = pace * VAR[k] * dW[d, k]; s = .013 * math.tanh(s / .013) * (1.5 if k == 0 else 1.); Z[d, k] = min(HI[k], max(LO[k], Z[d, k] + (s + sd * np.random.normal()) * dt))
-        if num < 60. * math.exp(.7 * np.random.normal()): alive[d] = False
+            s = pace * VAR[k] * dW[d, k]; s = .013 * math.tanh(s / .013) * (1.5 if k == 0 else 1.); Z[d, k] = min(HI[k], max(LO[k], Z[d, k] + s * dt + sd * math.sqrt(dt) * np.random.normal()))
+        if num < 60. * math.exp(.7 * np.random.normal()) and (dt >= 1. or num < 25. or np.random.random() < dt): alive[d] = False
     return W
 
 
@@ -146,20 +146,27 @@ class World:
         if len(f) == 0: return None
         d = f[0]; self.alive[d] = True; self.sp[d] = s; self.reg[d] = r; self.Q[d] = q; self.Z[d] = z; self.gen[d] = gen; self.iso[d] = 0.; return d
 
+    def settle(self, name, z, region, q=.05):
+        """add an outside species with a finished body to a running world"""
+        s = self._new(name, -1); self._deme(s, region, np.array(z, float), q, np.zeros(5)); return s
+
+    def reseed(self, seed):
+        self.rng = np.random.default_rng(seed); seed_rng(seed); self.seed = seed
+
     def number(self, d=None):
         n = self.Q * self.env[self.reg, 13] * 1.2e6 / 10 ** (.75 * self.Z[:, 0]) * self.alive; return n if d is None else n[d]
 
     def tick(self):
-        before = {s: 1 for s in self.sp[self.alive]}; step(self.alive, self.sp, self.reg, self.Q, self.Z, self.env, self.g, 1., self.pace); self.year += self.yps; dt = self.yps; live = np.nonzero(self.alive)[0]
+        before = {s: 1 for s in self.sp[self.alive]}; f = self.yps / 50000; step(self.alive, self.sp, self.reg, self.Q, self.Z, self.env, self.g, f, self.pace); self.year += self.yps; dt = self.yps; live = np.nonzero(self.alive)[0]
         self.gen[live] += self.rng.normal(size=(len(live), 5)) * math.sqrt(dt / 1e6) * .55; self.iso[live] += dt; at = {(self.sp[d], self.reg[d]): d for d in live}
         for (a, b), rate in self.links.items():  # migration: gene flow between relatives, colonisation of empty ground
             if rate <= 0: continue
             for s in {self.sp[d] for d in live if self.reg[d] in (a, b)}:
                 p, q = at.get((s, a)), at.get((s, b))
                 if p is not None and q is not None:
-                    gap = np.linalg.norm(self.gen[p] - self.gen[q]) + .8 * np.linalg.norm((self.Z[p] - self.Z[q])[1:]); m = min(.5, rate) * math.exp(-(gap / .95) ** 2); wp, wq = self.Q[p], self.Q[q]; mz = (self.Z[p] * wp + self.Z[q] * wq) / (wp + wq); mg = (self.gen[p] * wp + self.gen[q] * wq) / (wp + wq)
-                    for x in (p, q): self.Z[x] += (mz - self.Z[x]) * m * .35; self.gen[x] += (mg - self.gen[x]) * m; self.iso[x] *= m < .012
-                elif (p is None) != (q is None) and self.rng.random() < rate * 1.5:
+                    gap = np.linalg.norm(self.gen[p] - self.gen[q]) + .8 * np.linalg.norm((self.Z[p] - self.Z[q])[1:]); m = min(.5, rate) * math.exp(-(gap / .95) ** 2) * f; wp, wq = self.Q[p], self.Q[q]; mz = (self.Z[p] * wp + self.Z[q] * wq) / (wp + wq); mg = (self.gen[p] * wp + self.gen[q] * wq) / (wp + wq)
+                    for x in (p, q): self.Z[x] += (mz - self.Z[x]) * m * .35; self.gen[x] += (mg - self.gen[x]) * m; self.iso[x] *= m < .012 * f
+                elif (p is None) != (q is None) and self.rng.random() < rate * 1.5 * f:
                     o, r = (p, b) if p is not None else (q, a)
                     if self.Q[o] > .05: n = self._deme(s, r, self.Z[o].copy(), .012, self.gen[o].copy()); self.Q[o] *= .98; self.events.append((self.year, "reach", int(s), int(r)))
         for s in set(self.sp[self.alive]):  # isolated relatives that have drifted apart become species
@@ -169,7 +176,7 @@ class World:
             for d in ds[1:]:
                 if self.iso[d] > self.split and np.linalg.norm(self.gen[a] - self.gen[d]) + .8 * np.linalg.norm((self.Z[a] - self.Z[d])[1:]) > 1.15:
                     n = self._new(None, int(s)); self.sp[d] = n; self.events.append((self.year, "split", int(s), n, int(self.reg[d]))); break
-        if self.rng.random() < self.niche * len(set(self.sp[self.alive])) ** .5 and self.alive.sum() < len(self.alive) - 5:  # a small group tries another way of living
+        if self.rng.random() < self.niche * f * len(set(self.sp[self.alive])) ** .5 and self.alive.sum() < len(self.alive) - 5:  # a small group tries another way of living
             d = self.rng.choice(np.nonzero(self.alive)[0]); z = self.Z[d].copy(); j = self.rng.choice([I["diet"], I["swim"], I["neck"], I["mass"], I["leg"]], 2, replace=False); z[j] += self.rng.choice([-1, 1], 2) * self.rng.uniform(.18, .42, 2) * np.where(j == 0, 2.4, 1.); z = np.clip(z, LO, HI)
             if self.Q[d] > .04: n = self._new(None, int(self.sp[d])); k = self._deme(n, int(self.reg[d]), z, .010, self.gen[d] + self.rng.normal(size=5) * .3); self.species[n]["try"] = True; self.events.append((self.year, "branch", int(self.sp[d]), n, int(self.reg[d])))
         now = set(self.sp[self.alive]); tot = {}
