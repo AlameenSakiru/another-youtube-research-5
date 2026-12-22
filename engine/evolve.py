@@ -211,10 +211,15 @@ FOUNDERS = {
 }
 
 
-def genome_of(z, look="tiger"):
-    """body traits -> drawing genes; features the model does not simulate stay as in the ancestor"""
+FAMILY = {"tiger": (.068, .84, .96), "wolf": (.60, .34, .66), "goat": (.095, .10, .97), "rabbit": (.945, .34, .93), "giraffe": (.125, .72, .96), "elephant": (.49, .34, .66), "lizard": (.33, .64, .70), "crocodile": (.25, .55, .50)}
+
+
+def genome_of(z, look="tiger", camo=.30):
+    """body traits -> drawing genes; features the model does not simulate stay as in the ancestor.
+    Colour mostly marks the family (so viewers can follow it); `camo` is how much evolved camouflage shows."""
     from creature import PRESETS, genome
-    z = {n: float(z[i]) for i, n in enumerate(T_NAMES)}; b = genome(look); f = FOUNDERS[look]; w = z["mass"]; dm = w - f["mass"]; h = (math.atan2(z["chy"], z["chx"]) / (2 * math.pi)) % 1; s = min(1., math.hypot(z["chx"], z["chy"])); mv = lambda gene, tr, lo=0., hi=1.: float(np.clip(b[gene] + (z[tr] - traits(f)[I[tr]]), lo, hi)); sw = z["swim"]; fl = max(0., (sw - .35) / .45); fl = min(1., fl)
+    z = {n: float(z[i]) for i, n in enumerate(T_NAMES)}; b = genome(look); f = FOUNDERS[look]; w = z["mass"]; dm = w - f["mass"]; mv = lambda gene, tr, lo=0., hi=1.: float(np.clip(b[gene] + (z[tr] - traits(f)[I[tr]]), lo, hi)); sw = z["swim"]; fl = max(0., (sw - .35) / .45); fl = min(1., fl)
     leg = float(np.clip(b["hl"] + (z["leg"] - traits(f)[I["leg"]]) * 1.05, .03, 1)); fr = float(np.clip(b["fl"] / max(b["hl"], .05) * (z["front"] / f.get("front", 1.)), .12, 1.25)); g = dict(b)
-    g.update(size=float(np.clip((w + 1.5) / 6, 0, 1)), girth=float(np.clip(b["girth"] + .13 * dm + .22 * (z["bone"] - traits(f)[I["bone"]]) + .12 * (z["fur"] - f.get("fur", .15)), .14, 1.)), len=float(np.clip(b["len"] + .10 * sw - .06 * (1 - z["front"]), .05, 1)), hl=leg * (1 - .45 * fl), fl=leg * fr * (1 - .3 * fl), lt=mv("lt", "bone", .06), neck=mv("neck", "neck"), fur=mv("fur", "fur") * (1 - .75 * fl), ear=mv("ear", "ear") * (1 - .85 * fl), tail=mv("tail", "tail"), tailth=float(np.clip(b["tailth"] + .45 * fl + .25 * (1 - z["front"]), 0, 1)), flip=fl, fluke=fl * .9, fin=fl * .55, posture=(1 - z["front"]) * .7, eye=mv("eye", "eye", .06), glow=z["glow"], plates=float(np.clip(b["plates"] + (z["armor"] - f.get("armor", .1)) * .9, 0, 1)), head=float(np.clip(b["head"] - .07 * dm, .22, 1)), snout=float(np.clip(b["snout"] + .25 * fl, 0, 1)), hue=h, sat=s, val=float(np.clip(z["light"], .16, .98)), stripes=z["stripes"], spots=z["spots"])
+    g.update(size=float(np.clip((w + 1.5) / 6, 0, 1)), girth=float(np.clip(b["girth"] + .13 * dm + .22 * (z["bone"] - traits(f)[I["bone"]]) + .12 * (z["fur"] - f.get("fur", .15)), .14, 1.)), len=float(np.clip(b["len"] + .10 * sw - .06 * (1 - z["front"]), .05, 1)), hl=leg * (1 - .45 * fl), fl=leg * fr * (1 - .3 * fl), lt=mv("lt", "bone", .06), neck=mv("neck", "neck"), fur=mv("fur", "fur") * (1 - .75 * fl), ear=mv("ear", "ear") * (1 - .85 * fl), tail=mv("tail", "tail"), tailth=float(np.clip(b["tailth"] + .45 * fl + .25 * (1 - z["front"]), 0, 1)), flip=fl, fluke=fl * .9, fin=fl * .55, posture=(1 - z["front"]) * .7, eye=mv("eye", "eye", .06), glow=z["glow"], plates=float(np.clip(b["plates"] + (z["armor"] - f.get("armor", .1)) * .9, 0, 1)), head=float(np.clip(b["head"] - .07 * dm, .22, 1)), snout=float(np.clip(b["snout"] + .25 * fl, 0, 1)), stripes=max(z["stripes"], .55 if look == "tiger" else 0.) if look == "tiger" else z["stripes"] * .55, spots=max(z["spots"], .6) if look == "giraffe" else z["spots"] * .45)
+    fh, fs, fv = FAMILY[look]; ax, ay = chroma(fh, max(fs, .05)); x, y = ax * (1 - camo) + z["chx"] * camo, ay * (1 - camo) + z["chy"] * camo; g.update(hue=(math.atan2(y, x) / (2 * math.pi)) % 1, sat=min(1., math.hypot(x, y)), val=float(np.clip(fv * (1 - camo) + z["light"] * camo, .2, .98)))
     return genome(g)

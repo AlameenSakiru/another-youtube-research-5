@@ -24,7 +24,10 @@ BIOMES = {
 
 def look(b, style):
     """the same biome under another planet's light"""
-    b = dict(b); m = lambda c, h, k, s=1., v=1.: ((c[0] + ((h - c[0] + .5) % 1 - .5) * k) % 1, min(1, c[1] * s), min(1, c[2] * v))
+    b = dict(b)
+    if b.get("water") and style in ("heavy", "light", "red", "winter"):  # sea water keeps its blue, only the light changes
+        hue, sat, v = dict(heavy=(.47, .85, .80), light=(.64, .80, 1.05), red=(.50, .55, .62), winter=(.56, .35, .62))[style]; b["sky"] = tuple((hue, min(1, c[1] * sat * 1.2), min(1, c[2] * v)) for c in b["sky"]); b["far"], b["mid"] = ((hue + .03, .66 * sat, .42 * v), (hue + .05, .72 * sat, .32 * v)); return b
+    m = lambda c, h, k, s=1., v=1.: ((c[0] + ((h - c[0] + .5) % 1 - .5) * k) % 1, min(1, c[1] * s), min(1, c[2] * v))
     if style == "heavy":  # thick amber air, low plants
         for q, k, sa, va in (("far", .75, 1.3, .86), ("mid", .55, 1.2, .80), ("ground", .35, 1.15, .82), ("plant", .30, 1.1, .85)): b[q] = m(b[q], .055, k, sa, va)
         b["sky"] = (m(b["sky"][0], .05, .85, .95, .74), m(b["sky"][1], .085, .9, 2.2, .98)); b["light"] = tuple(x * y for x, y in zip(b["light"], (1.06, .93, .80))); b["grow"] = .52
