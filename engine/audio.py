@@ -27,6 +27,11 @@ def _filt(x, kind, f, order=2):
                           else float(np.clip(f / (SR / 2), 1e-4, .99)), kind, output="sos"), x, axis=0)
 
 
+def shelf(x, f=2300, gain_db=7.5):
+    """lift everything above f, so small speakers still carry the melody"""
+    return x + _filt(x, "highpass", f, 1) * (10 ** (gain_db / 20) - 1)
+
+
 def hz(midi):
     return 440.0 * 2 ** ((midi - 69) / 12)
 
@@ -39,7 +44,7 @@ def stereo(x, pan=0.0):
 _IR = {}
 
 
-def reverb(x, rt=2.8, wet=.3, bright=5200):
+def reverb(x, rt=2.8, wet=.3, bright=9000):
     key = (rt, bright)
     if key not in _IR:
         rng = np.random.default_rng(11); t = _t(rt * 1.1)
@@ -141,7 +146,7 @@ def score(mood, dur, seed=0):
                 if s in (0, 5) or (section >= 2 and s == 3): add(dry, drum("deep" if s == 0 else "tom", rng), t0 + s * bar / 8, .42 * lay["pulse"] * rise)
                 if section >= 1: add(dry, drum("tick", rng, rng.uniform(.4, 1)), t0 + s * bar / 8, .30 * lay["pulse"], .3 if s % 2 else -.3)
     x = reverb(out, 3.4, .42)[:len(out)] + reverb(dry, 1.6, .16)[:len(out)]
-    x = x[:int(dur * SR)]; return (x * _env(len(x), .8, min(3.5, dur * .25))[:, None]).astype(np.float32)
+    x = shelf(x[:int(dur * SR)]); return (x * _env(len(x), .8, min(3.5, dur * .25))[:, None]).astype(np.float32)
 
 
 # ---------- effects ----------
