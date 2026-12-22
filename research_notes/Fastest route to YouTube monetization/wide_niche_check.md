@@ -10,9 +10,9 @@ Channels created since 1 October 2026, at least 14 days old or past the bar soon
 
 |Niche|Passed the bar by day 14|1,000+ subscribers now|Note|
 |---|---|---|---|
-|"Chosen one" spiritual messages|8 of 14 (57%)|12|Ruled out: invented messages from God; none of 3 older channels shows a Join button|
+|"Chosen one" spiritual messages|8 of 14 (57%)|12|Ruled out: videos present messages as coming from God; none of 3 older channels shows a Join button|
 |GTA 6|3 of 6 (50%)|3|Too few to trust; needs own gameplay footage|
-|Health for older people|3 of 7 (43%)|6|Ruled out: medical claims, often from invented doctors|
+|Health for older people|3 of 7 (43%)|6|Ruled out: medical claims need a real expert|
 |**What If You... stories**|**17 of 41 (41%)**|**26**|**Pick**|
 |History, mostly "entire history of X in 50 minutes"|4 of 11 (36%)|6|Backup; long, researched scripts; Ethos and History Suitcase show Join|
 |Family drama and revenge stories|10 of 30 (33%)|18|Steady views per video, but 1 of 14 older channels shows Join|
@@ -20,7 +20,7 @@ Channels created since 1 October 2026, at least 14 days old or past the bar soon
 |Marbles|4 of 12 (33%)|7||
 |Horror stories|3 of 12 (25%)|11||
 |Maths and physics|9 of 39 (23%)|16||
-|Celebrity and royals|2 of 9 (22%)|4|Winners invent quarrels between real people|
+|Celebrity and royals|2 of 9 (22%)|4|Winners' titles claim quarrels between real people that I could not verify|
 |Maps and flags|3 of 17 (18%)|7||
 |Sci-fi and fantasy stories|3 of 17 (18%)|4||
 |Evolution and other simulations|6 of 43 (14%)|12|Earlier pick|
